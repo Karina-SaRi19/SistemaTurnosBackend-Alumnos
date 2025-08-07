@@ -3,6 +3,7 @@ package mx.edu.uteq.alumnos.controller;
 import java.util.List;
 import java.util.Optional;
 
+import org.hibernate.service.spi.ServiceException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -50,8 +51,8 @@ public class AlumnoController {
 
     // Buscar por grupo
     @GetMapping("/grupo/{grupo}")
-    public ResponseEntity<List<Alumnos>> getByGrupo(@PathVariable String grupo) {
-        List<Alumnos> alumnos = alumnoService.findByGrupo(grupo);
+    public ResponseEntity<List<Alumnos>> getByGrupo(@PathVariable int idGrupo) {
+        List<Alumnos> alumnos = alumnoService.findByIdGrupo(idGrupo);
         return alumnos.isEmpty() ? ResponseEntity.notFound().build() : ResponseEntity.ok(alumnos);
     }
 
@@ -81,5 +82,15 @@ public class AlumnoController {
         boolean deleted = alumnoService.delete(id);
         return deleted ? ResponseEntity.status(HttpStatus.NO_CONTENT).build()
                        : ResponseEntity.notFound().build();
+    }
+
+   // Obtener alumnos esto se conecta con microservicio solicitudes
+    @PostMapping("/por-ids")
+    public ResponseEntity<List<Alumnos>> getAlumnosByIds(@RequestBody List<Integer> ids) {
+        try {
+            return ResponseEntity.ok(alumnoService.findAlumnosByIds(ids));
+        } catch (ServiceException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
     }
 }

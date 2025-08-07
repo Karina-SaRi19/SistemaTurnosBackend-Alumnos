@@ -1,8 +1,11 @@
 package mx.edu.uteq.alumnos.service;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
+import org.hibernate.service.spi.ServiceException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,8 +40,8 @@ public class AlumnoService {
     }
 
     @Transactional(readOnly = true)
-    public List<Alumnos> findByGrupo(String grupo) {
-        return repo.findByGrupo(grupo);
+    public List<Alumnos> findByIdGrupo(int idGrupo) {
+        return repo.findByIdGrupo(idGrupo);
     }
 
     @Transactional
@@ -53,7 +56,7 @@ public class AlumnoService {
             Alumnos a = opt.get();
             a.setNombre(alumno.getNombre());
             a.setMatricula(alumno.getMatricula());
-            a.setGrupo(alumno.getGrupo());
+            a.setIdGrupo(alumno.getIdGrupo());
             return Optional.of(repo.save(a));
         }
         return Optional.empty();
@@ -67,5 +70,21 @@ public class AlumnoService {
             return true;
         }
         return false;
+    }
+
+
+    // solicitudes
+    @Transactional
+    public List<Alumnos> findAlumnosByIds(List<Integer> ids) {
+        // Versión con manejo de errores
+        try {
+            return repo.findAllById(
+                ids.stream()
+                   .filter(Objects::nonNull)
+                   .collect(Collectors.toList())
+            );
+        } catch (Exception e) {
+            throw new ServiceException("Error al buscar alumnos por IDs", e);
+        }
     }
 }
