@@ -21,7 +21,8 @@ public class Alumnos {
 
     private String nombre;
 
-    private String grupo; // ← Esto es un String, no una relación
+    // id de grupo
+    private int idGrupo; 
 
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
